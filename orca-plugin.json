@@ -1,0 +1,40 @@
+{
+  "manifestVersion": 2,
+  "id": "all-bot-chats",
+  "name": "전체 봇 대화",
+  "version": "0.11.0",
+  "description": "모든 봇의 대화를 한곳에서 최근 활동 순으로 보여 주는 사이드바 패널. (Every bot's chats in one sidebar panel, newest activity first.)",
+  "engines": {
+    "orca": ">=1.4.246"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "all-bot-chats",
+        "title": "전체 봇 대화",
+        "icon": "bot",
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ],
+    "settings": [
+      {
+        "key": "runChatPromptPrefix",
+        "title": "숨길 자동화 실행 채팅 (Hide automation run chats)",
+        "description": "프롬프트가 이 글로 시작하는 Orca 자동화가 실행마다 남기는 채팅을 목록에서 숨겨요. 패널의 '자동화 실행 채팅도 보기' 스위치로 다시 볼 수 있어요. 비워 두면 아무것도 숨기지 않아요. (Chats left by runs of automations whose prompt starts with this text are hidden; empty hides nothing.)",
+        "type": "string",
+        "default": "",
+        "maxLength": 200,
+        "placeholder": "[알림]"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "settings:own"
+    }
+  ]
+}

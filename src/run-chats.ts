@@ -1,6 +1,6 @@
-// Worker side: which chats are run chats of an Orca automation the owner chose to hide. Every run
+// Worker side: which chats are run chats of an Orca automation the user chose to hide. Every run
 // of an automation leaves a chat behind; an automation that runs often (a notifier, a poller) can
-// bury the chats a person actually writes in. The owner names those automations by the start of
+// bury the chats a person actually writes in. The user names those automations by the start of
 // their prompt in the plugin's settings (`runChatPromptPrefix`, empty by default: nothing hidden).
 //
 // The authoritative list is the automation's run history (`orca automations runs --id <id>`, each

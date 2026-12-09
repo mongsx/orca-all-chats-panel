@@ -1,7 +1,7 @@
 // The panel <-> worker contract, declared once: src/panel.tsx and src/worker.ts both read it.
 export {}
 
-/** 작업 중 (the bot is on a turn), 답변 대기 (the bot waits on the owner), 작업 완료 (neither). See src/status.ts. */
+/** 작업 중 (the bot is on a turn), 답변 대기 (the bot waits on the user), 작업 완료 (neither). See src/status.ts. */
 export type ChatStatus = 'working' | 'waiting' | 'done'
 
 /** One chat of one bot, as the panel draws it. */
@@ -27,11 +27,11 @@ export type ChatRow = {
   /** The chat's current model id and reasoning effort, from Orca's session record; null when unknown. */
   model: string | null
   effort: string | null
-  /** Set when the last thing the chat received was agent mail rather than the owner's words. */
+  /** Set when the last thing the chat received was agent mail rather than the user's words. */
   mail: MailInfo | null
   /**
-   * A chat left behind by a run of an automation the owner chose to hide in the plugin's settings
-   * (`runChatPromptPrefix`, see src/run-chats.ts). The panel leaves these out unless the owner turns
+   * A chat left behind by a run of an automation the user chose to hide in the plugin's settings
+   * (`runChatPromptPrefix`, see src/run-chats.ts). The panel leaves these out unless the user turns
    * on "자동화 실행 채팅도 보기".
    */
   runChat: boolean
@@ -48,7 +48,7 @@ export type MailInfo = {
   subject: string | null
 }
 
-/** A bot's picture as bot.json records it: one of Orca's mascots, the owner's upload, an emoji, or none. */
+/** A bot's picture as bot.json records it: one of Orca's mascots, the user's upload, an emoji, or none. */
 export type BotAvatar =
   | { kind: 'mascot'; id: string }
   | { kind: 'upload' }
@@ -65,7 +65,7 @@ export type ChatsAnswer = {
   failedBots: { bot: string; message: string }[]
   botCount: number
   fetchedAt: number
-  /** Chat ids the owner pinned ("고정"), gone chats already dropped; null when the pins could not be read. */
+  /** Chat ids the user pinned ("고정"), gone chats already dropped; null when the pins could not be read. */
   pinned: string[] | null
   /** Why the pins could not be read, when `pinned` is null. */
   pinsError?: string
@@ -79,7 +79,7 @@ declare module 'orca' {
     'chats.list': { output: ChatsAnswer }
     /**
      * Shows that chat in Orca's window, and answers only once Orca reports it as the tab shown
-     * (see src/open-chat.ts). Only on the owner's press. `title` is for the log.
+     * (see src/open-chat.ts). Only on the user's press. `title` is for the log.
      */
     'chat.open': { input: { chatId: string; botId: string; title?: string }; output: { opened: true; ms: number } }
     /** Pins ("고정") or unpins one chat; answers every pinned chat id after the change. */

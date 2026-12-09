@@ -211,7 +211,7 @@ function questionText(chat: ChatRow): string {
 /**
  * The card body: one line from the agent's last answer. Before the first reply to the latest
  * question, "답변 작성 중…" (while the bot works) or "아직 답변이 없어요", with that question marked
- * as the owner's.
+ * as the user's.
  */
 function CardBody({ chat }: { chat: ChatRow }) {
   if (chat.summary) {

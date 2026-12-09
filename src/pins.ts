@@ -1,4 +1,4 @@
-// Worker side: which chats the owner pinned ("고정"). Kept in a small JSON file of the plugin's own
+// Worker side: which chats the user pinned ("고정"). Kept in a small JSON file of the plugin's own
 // in the user's app data folder (`%APPDATA%\orca-all-bot-chats\pins.json` on Windows), outside
 // Orca's plugin folders: Orca replaces the install folder on every install and deletes the plugin's
 // `plugins-data` folder on uninstall, so neither would keep pins across a reinstall. Plain Node file

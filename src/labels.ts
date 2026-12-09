@@ -59,7 +59,7 @@ const MAIL_TYPES: Record<string, string> = {
   heartbeat: '확인 신호'
 }
 
-/** "작업 에이전트 보고 · <제목>", "도우미 2 봇 질문 · <제목>". */
+/** "작업 에이전트 보고 · <제목>", "봇A 2 봇 질문 · <제목>". */
 export function mailLabel(mail: MailInfo): string {
   const from =
     mail.from === 'worker'
@@ -89,7 +89,7 @@ export function botMark(name: string, avatar: BotAvatar | undefined): { glyph: s
   if (avatar?.kind === 'emoji') return { glyph: avatar.emoji, tone }
   const trimmed = name.trim()
   const first = (Array.from(trimmed)[0] ?? '?').toUpperCase()
-  // "도우미" and "도우미 2" would both be "도": keep a trailing number.
+  // "봇A" and "봇A 2" would both be "봇": keep a trailing number.
   const number = /\s(\d{1,2})$/.exec(trimmed)?.[1] ?? ''
   return { glyph: `${first}${number}`, tone }
 }

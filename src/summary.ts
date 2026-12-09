@@ -63,7 +63,7 @@ function contentLines(text: string): Line[] {
 
 /**
  * The first sentence, or the first two when the first is very short or a question (answers often
- * restate the question first: "자동으로 압축되나요? 네, 자동으로 돼요.").
+ * restate the question first: "상자가 저절로 닫히나요? 네, 저절로 닫혀요.").
  */
 function firstSentence(line: string): string {
   const ends = [...line.matchAll(/[.!?。！？](?=\s|$)/g)].map((m) => (m.index ?? 0) + 1)

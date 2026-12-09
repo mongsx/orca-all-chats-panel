@@ -1,6 +1,6 @@
 // Worker side: each chat's agent, model and reasoning effort, read from Orca's own session record
 // (`agent-session-domain.db`, table `agent_session_records`, keyed by the chat id). Orca updates
-// `options.model` and `options.effort` when the owner changes them in the chat (/model or the
+// `options.model` and `options.effort` when the user changes them in the chat (/model or the
 // picker), so this is the chat's current setting. The database is opened read-only and only these
 // three fields are selected: never the conversation.
 import { existsSync } from 'node:fs'

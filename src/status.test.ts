@@ -9,7 +9,7 @@ test('status: Orca\'s own blocked/waiting first, then working, then a "Needs you
   assert.equal(s('blocked'), 'waiting')
   assert.equal(s('waiting'), 'waiting')
   assert.equal(s('working'), 'working')
-  // The owner just answered: the bot works on it although its item is still open.
+  // The user just answered: the bot works on it although its item is still open.
   assert.equal(s('working', true), 'working')
   assert.equal(s('done', true), 'waiting')
   // Not listed by Orca (not loaded since Orca started): not running.
@@ -29,27 +29,27 @@ test('status: Orca\'s own blocked/waiting first, then working, then a "Needs you
 
 test('summary: the first prose line\'s first sentence, Markdown stripped', () => {
   assert.equal(
-    answerSummary('**TXT 파일을 바탕 화면에 만들었습니다.** `~/Desktop/안내.txt` 파일 속 링크는 방금 열어 보았습니다.\n\n### 파일에 담긴 내용\n- 하나'),
-    'TXT 파일을 바탕 화면에 만들었습니다.'
+    answerSummary('**예시 파일을 새로 만들었습니다.** `docs/example.md` 파일 속 목록은 방금 정리했습니다.\n\n### 파일에 담긴 내용\n- 하나'),
+    '예시 파일을 새로 만들었습니다.'
   )
   // A heading names a part; the line under it is the answer.
   assert.equal(
-    answerSummary("### 1. 지금 쓰는 API 키를 같이 쓸 수 있나\n**쓸 수 있습니다. 단, 그 키가 '직접 입력'으로 등록돼 있어야 합니다.**\n\n- **근거:** …"),
-    "쓸 수 있습니다. 단, 그 키가 '직접 입력'으로 등록돼 있어야 합니다."
+    answerSummary("### 1. 사과와 배를 한 상자에 담을 수 있나\n**담을 수 있습니다. 단, 상자가 '큰 칸'으로 나뉘어 있어야 합니다.**\n\n- **근거:** …"),
+    "담을 수 있습니다. 단, 상자가 '큰 칸'으로 나뉘어 있어야 합니다."
   )
   // Only headings: the first one.
-  assert.equal(answerSummary('## 끝난 일 정리\n\n### 다음'), '끝난 일 정리')
+  assert.equal(answerSummary('## 예시 제목\n\n### 다음'), '예시 제목')
   // Lists, links, bot mentions, inline code, quotes.
-  assert.equal(answerSummary('- [설치 안내](https://example.com)를 `README.md`에 넣었어요. 나머지는 그대로예요.'), '설치 안내를 README.md에 넣었어요.')
-  assert.equal(answerSummary('> [Bot: 도우미](bot:b1) 에게 물어봤어요.'), '@도우미 에게 물어봤어요.')
+  assert.equal(answerSummary('- [예시 링크](https://example.com)를 `example.md`에 넣었어요. 나머지는 그대로예요.'), '예시 링크를 example.md에 넣었어요.')
+  assert.equal(answerSummary('> [Bot: 봇A](bot:b1) 에게 물어봤어요.'), '@봇A 에게 물어봤어요.')
   // Code blocks, rules and tables are not the answer.
   assert.equal(answerSummary('```ts\nconst x = 1.\n```\n---\n| a | b |\n|---|---|\n변경은 두 줄이에요.'), '변경은 두 줄이에요.')
   // A one-word first sentence takes the next one along.
-  assert.equal(answerSummary('네. 이 채팅에서 원격 서버에 접속해 구현할 수 있습니다. 매일 실행할 예약은 서버에 둡니다.'), '네. 이 채팅에서 원격 서버에 접속해 구현할 수 있습니다.')
+  assert.equal(answerSummary('네. 이 예제에서는 상자를 두 개까지 쌓을 수 있습니다. 세 번째 상자는 옆에 둡니다.'), '네. 이 예제에서는 상자를 두 개까지 쌓을 수 있습니다.')
   // A restated question (even numbered inside bold) takes its answer along.
-  assert.equal(answerSummary('**1. 자동으로 압축되나요?** 네, 자동으로 돼요. 대화가 길어지면 요약됩니다.'), '자동으로 압축되나요? 네, 자동으로 돼요.')
+  assert.equal(answerSummary('**1. 상자가 저절로 닫히나요?** 네, 저절로 닫혀요. 뚜껑이 무거워서 그렇습니다.'), '상자가 저절로 닫히나요? 네, 저절로 닫혀요.')
   // Version numbers are not sentence ends.
-  assert.equal(answerSummary('새 버전(0.9.1)이 설치돼 돌아가고 있어요. 확인해 주세요.'), '새 버전(0.9.1)이 설치돼 돌아가고 있어요.')
+  assert.equal(answerSummary('예제 버전(1.2.3)은 숫자 세 개로 돼 있어요. 다음 줄로 넘어가요.'), '예제 버전(1.2.3)은 숫자 세 개로 돼 있어요.')
   // One line, cut with an ellipsis.
   const long = answerSummary('가'.repeat(300))!
   assert.equal(Array.from(long).length, 100)
@@ -62,8 +62,8 @@ test('summary: the first prose line\'s first sentence, Markdown stripped', () =>
 })
 
 test('summary: agent mail reads by sender and subject, never handles', () => {
-  const mail = '──── From: STRUCTWORKER_AB (structworker_ab) (worker_done) ────\nSubject: 정렬 추가 완료\n본문'
-  assert.equal(answerSummary(mail), '작업 에이전트 보고 · 정렬 추가 완료')
+  const mail = '──── From: STRUCTWORKER_AB (structworker_ab) (worker_done) ────\nSubject: 예시 작업 완료\n본문'
+  assert.equal(answerSummary(mail), '작업 에이전트 보고 · 예시 작업 완료')
 })
 
 test('summary helpers', () => {

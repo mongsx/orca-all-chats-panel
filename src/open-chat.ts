@@ -1,4 +1,4 @@
-// Worker side: shows one bot chat in Orca's window, only when the owner presses "대화 열기".
+// Worker side: shows one bot chat in Orca's window, only when the user presses "대화 열기".
 //
 // No CLI command or plugin host method opens a chat, so this uses Orca's own CLI runtime client
 // (the same local-CLI identity every `orca` command uses, loaded from the installed app) for
@@ -17,7 +17,7 @@
 //      `session.tabs.list` activeTabId) about 150 ms after it changes. The press counts as done only
 //      when both show this chat, and still do a moment later. Otherwise the panel says it failed.
 // These are internal methods and may change with Orca updates; every failure is reported to the
-// panel, which then tells the owner to open the bot from Orca's sidebar.
+// panel, which then tells the user to open the bot from Orca's sidebar.
 import path from 'node:path'
 import type { OpenUrl } from './worker'
 
@@ -25,7 +25,7 @@ export type RuntimeCall = (method: string, params: Record<string, unknown>) => P
 export type OpenLog = (line: string) => void
 
 const ID = /^[A-Za-z0-9_-]{1,128}$/
-/** After the link is handed over, the window took up to ~0.5 s to show the workspace in tests. */
+/** How long the window may take to show the workspace after the link is handed over. */
 const WAIT_FOR_WORKSPACE_MS = 15_000
 const WAIT_FOR_TAB_MS = 3_000
 /** After the workspace shows, the link's own Home-chat choice must stay put this long. */
@@ -37,10 +37,10 @@ const HOLD_MS = 800
 const POLL_MS = 200
 const ACTIVATE_ATTEMPTS = 2
 /**
- * How long each bot-link launcher may take to hand the link over. Launches that worked took
- * 0.9-5.7 s; the first launch after an Orca restart once never handed over, and a launcher started
- * while it hung went through 0.3 s after it was stopped. So a slow launcher is stopped and the
- * link sent once more. Worst case for a whole press stays under the panel's 60 s wait.
+ * How long each bot-link launcher may take to hand the link over. A launcher can hang without ever
+ * handing the link over (for example right after Orca restarts), so a slow launcher is stopped and
+ * the link sent once more with a longer limit. Worst case for a whole press stays under the
+ * panel's 60 s wait.
  */
 const LINK_LIMITS_MS = [8_000, 12_000]
 

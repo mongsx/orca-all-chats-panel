@@ -1,6 +1,6 @@
 // Worker side: what kind of picture a bot has, from the `avatar` field of its bot.json, parsed the
 // way Orca's own BotAvatar does: `mascot:<ID>` is one of Orca's bundled mascot drawings (an SVG in
-// the app's renderer assets), `upload:<v>` is the owner's own PNG, anything else is an emoji.
+// the app's renderer assets), `upload:<v>` is the user's own PNG, anything else is an emoji.
 //
 // A components panel can only draw images that are files inside the plugin (png/jpg/webp, no URLs
 // or data URIs), so the mascots are bundled as small PNGs (assets/mascots, MIT, see NOTICE.md).

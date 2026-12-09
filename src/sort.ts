@@ -27,7 +27,7 @@ export function sortChats(chats: readonly ChatRow[], mode: SortMode): ChatRow[] 
     case 'oldest':
       return rows.sort((a, b) => a.lastActivityAt - b.lastActivityAt)
     case 'waiting':
-      // 답변 대기 (the bot waits on the owner) first, then everything else newest first.
+      // 답변 대기 (the bot waits on the user) first, then everything else newest first.
       return rows.sort(
         (a, b) => Number(b.status === 'waiting') - Number(a.status === 'waiting') || newestFirst(a, b)
       )
@@ -77,7 +77,7 @@ export function onlyPinned(chats: readonly ChatRow[], pinned: ReadonlySet<string
   return chats.filter((chat) => pinned.has(chat.chatId))
 }
 
-/** Leaves out the hidden automations' run chats unless the owner asked to see them. */
+/** Leaves out the hidden automations' run chats unless the user asked to see them. */
 export function withoutRunChats(chats: readonly ChatRow[], show: boolean): readonly ChatRow[] {
   return show ? chats : chats.filter((chat) => !chat.runChat)
 }

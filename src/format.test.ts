@@ -15,7 +15,7 @@ test('relative time in Korean', () => {
 test('titles and question previews', () => {
   assert.equal(chatTitleKo('Home', true), '홈')
   assert.equal(chatTitleKo('질문', false), '질문')
-  assert.equal(questionPreview('[Bot: 도우미](bot:abc) 의  답\n봐줘'), '@도우미 의 답 봐줘')
+  assert.equal(questionPreview('[Bot: 봇A](bot:abc) 의  답\n봐줘'), '@봇A 의 답 봐줘')
   assert.equal(questionPreview(null), '(아직 질문이 없어요)')
   assert.equal(Array.from(questionPreview('가'.repeat(200), 10)).length, 10)
 })

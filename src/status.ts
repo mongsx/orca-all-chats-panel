@@ -10,8 +10,8 @@ export type AgentState = string | null
  * 1. Orca's own state for the chat is `blocked` or `waiting`: Orca says the agent needs a person
  *    (a permission or approval request, a question card). -> 답변 대기
  * 2. Orca's state is `working`: the bot is on a turn right now. -> 작업 중
- *    (It wins over an open item below: the owner has just answered and the bot is on it.)
- * 3. The bot has an item in "Needs you" that this chat owns: a question to the owner. -> 답변 대기
+ *    (It wins over an open item below: the user has just answered and the bot is on it.)
+ * 3. The bot has an item in "Needs you" that this chat owns: a question to the user. -> 답변 대기
  * 4. Otherwise -> 작업 완료.
  *
  * `agentState` is null when Orca does not list the chat (a chat not loaded since Orca started is

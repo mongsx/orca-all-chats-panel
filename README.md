@@ -5,6 +5,11 @@ bot's chats in one place, newest activity first**, with each chat's status, a on
 the agent's last answer, and the agent, model and reasoning effort it runs on. Press a chat's title
 to open that chat in Orca.
 
+> **Unofficial plugin, not affiliated with or endorsed by Orca or Stably AI.**
+>
+> **Support:** provided as-is under the [MIT license](LICENSE), with no support guaranteed. Issues
+> and pull requests are welcome but may not get a response.
+
 The panel's interface is in **Korean** (한국어). This README is in English, with a short Korean
 section at the end.
 
@@ -37,6 +42,9 @@ section at the end.
 - Developed and used on **Windows**. Listing chats should work wherever Orca runs; opening a chat
   from the panel relies on Orca internals (see below) and has only been tested on Windows. On macOS
   and Linux it hands the `orca://` link to `open` / `xdg-open`.
+- The worker runs the `orca` CLI that ships with Orca, looked up in Orca's own install folders
+  (never a bare `orca` from `PATH`). If yours is elsewhere, set `ORCA_CLI_COMMAND` to its absolute
+  path; when none is found the panel says so.
 
 ## Install
 
@@ -144,6 +152,11 @@ are bundled.
 ## 한국어 안내
 
 Orca 오른쪽 사이드바에 **모든 봇의 대화를 최근 활동 순으로** 모아 보여 주는 플러그인입니다.
+
+> **비공식 플러그인이며, Orca나 Stably AI와 관련이 없고 그들의 보증을 받지 않았습니다.**
+>
+> **지원:** [MIT 라이선스](LICENSE)에 따라 있는 그대로 제공되며 지원을 보장하지 않습니다. 이슈와 풀 리퀘스트는
+> 환영하지만 답을 받지 못할 수 있습니다.
 
 - 카드마다 봇 그림, 몇 분 전인지, 봇 이름, 상태(**작업 중** / **답변 대기** / **작업 완료**), 고정 별,
   대화 제목, 에이전트 마지막 답변의 한 줄 요약, 에이전트·모델·추론 강도를 보여 줍니다.

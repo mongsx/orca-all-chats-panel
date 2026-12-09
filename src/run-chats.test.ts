@@ -3,10 +3,10 @@ import { cleanPrefix, looksLikeRunChat, runChatFinder } from './run-chats'
 
 const NOW = 1_800_000_000_000
 const bots = [
-  { name: '도우미', id: 'bot-1' },
+  { name: '봇A', id: 'bot-1' },
   { name: '다른 봇', id: 'bot-2' }
 ]
-/** The owner's setting: hide the run chats of automations whose prompt starts with this. */
+/** The user's setting: hide the run chats of automations whose prompt starts with this. */
 const PREFIX = '[알림]'
 const prompt = `${PREFIX} 아래 줄을 그대로 답하세요.`
 
@@ -16,13 +16,13 @@ function chat(bot: string, chatId: string, title: string, lastAsked: string | nu
 
 // Run chats as Orca titles them ("<automation name> run <N>"), plus an ordinary chat that ends in "run 2".
 const runs = [
-  chat('도우미', 'r1', '빌드 알림 run 1', prompt),
-  chat('도우미', 'r2', '빌드 알림 run 2', prompt)
+  chat('봇A', 'r1', '빌드 알림 run 1', prompt),
+  chat('봇A', 'r2', '빌드 알림 run 2', prompt)
 ]
-const ordinaryRun2 = chat('도우미', 'o1', 'CI 실패 원인 run 2', 'CI가 왜 실패했는지 봐 줘')
+const ordinaryRun2 = chat('봇A', 'o1', 'CI 실패 원인 run 2', 'CI가 왜 실패했는지 봐 줘')
 // A run chat of another automation, whose prompt does not start with the prefix.
-const otherAutomation = chat('도우미', 'm1', '아침 요약 run 3', '매일 아침 요약')
-const home = chat('도우미', 'h', 'Home', '안녕')
+const otherAutomation = chat('봇A', 'm1', '아침 요약 run 3', '매일 아침 요약')
+const home = chat('봇A', 'h', 'Home', '안녕')
 
 function fakeCli(
   options: {
@@ -89,7 +89,7 @@ test('remembers what it learned: a round with no new chat asks the CLI nothing',
   assert.deepEqual(cli.calls, [])
   // A new run chat is looked up once.
   history['auto-1'].unshift({ status: 'completed', chatSessionId: 'r3', createdAt: NOW - 1_000 })
-  const r3 = chat('도우미', 'r3', '빌드 알림 run 3', null)
+  const r3 = chat('봇A', 'r3', '빌드 알림 run 3', null)
   const third = await find(cli.run, [home, ...runs, ordinaryRun2, r3], bots, PREFIX)
   assert.ok(third.has('r3'))
   assert.equal(cli.calls.length, 2)
@@ -134,7 +134,7 @@ test('a run still waiting for its chat leaves new chats unsettled instead of cal
   const pending = { 'auto-1': [{ status: 'dispatched', createdAt: NOW - 2_000 }, ...history['auto-1']] }
   const cli = fakeCli({ runs: pending })
   const find = runChatFinder(() => {}, () => NOW)
-  const fresh = chat('도우미', 'r4', '빌드 알림 run 4', null)
+  const fresh = chat('봇A', 'r4', '빌드 알림 run 4', null)
   assert.equal((await find(cli.run, [fresh], bots, PREFIX)).size, 0)
   pending['auto-1'][0] = { status: 'running', chatSessionId: 'r4', createdAt: NOW - 2_000 } as never
   cli.calls.length = 0

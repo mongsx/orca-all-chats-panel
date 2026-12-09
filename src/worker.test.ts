@@ -1,9 +1,12 @@
 import { assert, mountWorker, test } from 'orca/testing'
 import { parseAvatar, readBotAvatarValue } from './avatar'
 import * as main from './worker'
+import path from 'node:path'
 import { filePinStore, type PinFs } from './pins'
 import {
   answerTextReader,
+  CLI_NOT_FOUND_MESSAGE,
+  cliRunner,
   lastAnswerText,
   lastStartupSteps,
   linkLaunchEnv,
@@ -231,12 +234,61 @@ test('a pins file that cannot be read leaves the list alone and says why', async
   assert.equal(answer.chats.length, 2)
 })
 
-test('finds the orca executable next to the app before PATH', () => {
+test('finds the orca executable in the known install locations, never a bare "orca" from PATH', () => {
   const found = resolveOrcaCli({ ORCA_CLI_COMMAND: 'orca', LOCALAPPDATA: 'X:\\L' }, (p) =>
     p.includes('Programs')
   )
-  assert.ok(found.includes('Programs'))
-  assert.equal(resolveOrcaCli({}, () => false), 'orca')
+  assert.ok(found?.includes('Programs'))
+  const asked: string[] = []
+  const none = (p: string) => {
+    asked.push(p)
+    return false
+  }
+  assert.equal(resolveOrcaCli({}, none), null)
+  // A relative ORCA_CLI_COMMAND would be looked up on PATH: not used, not even checked.
+  assert.equal(resolveOrcaCli({ ORCA_CLI_COMMAND: 'orca' }, none), null)
+  assert.ok(!asked.includes('orca'))
+  assert.ok(asked.every((p) => path.isAbsolute(p)))
+})
+
+test('an absolute ORCA_CLI_COMMAND still wins', () => {
+  const custom = path.join(path.dirname(process.execPath), 'custom-orca', 'bin', 'orca')
+  assert.equal(resolveOrcaCli({ ORCA_CLI_COMMAND: custom }, (p) => p === custom), custom)
+  assert.equal(resolveOrcaCli({ ORCA_CLI_COMMAND: custom }, () => true), custom)
+  // Set but missing: the other known places, then a clear "not found".
+  assert.equal(resolveOrcaCli({ ORCA_CLI_COMMAND: custom }, () => false), null)
+})
+
+test('without a found orca CLI every call fails with a clear message', async () => {
+  const run = cliRunner(null)
+  await assert.rejects(run(['bot', 'list']), (error: unknown) => {
+    assert.equal((error as { code?: unknown }).code, 'cli_not_found')
+    assert.equal((error as Error).message, CLI_NOT_FOUND_MESSAGE)
+    assert.ok(CLI_NOT_FOUND_MESSAGE.includes('ORCA_CLI_COMMAND'))
+    return true
+  })
+  await assert.rejects(listAllChats(run, 1), /orca CLI/)
+})
+
+test('a bot whose name starts with "-" is reported, never passed to the CLI as --bot', async () => {
+  const calls: string[][] = []
+  const run: RunCli = async (args) => {
+    calls.push(args)
+    if (args[0] === 'agent') return { agents: [] }
+    if (args[1] === 'item') return { items: [] }
+    if (args[1] === 'list') return { bots: [{ name: 'A', id: 'bot-a' }, { name: '--all', id: 'bot-x' }, { name: '-h' }] }
+    return { chats: [{ id: '1', title: 't', lastActivityAt: 1, lastAsked: 'q', lastSaid: 's' }] }
+  }
+  const answer = await listAllChats(run, 1)
+  for (const args of calls) {
+    const at = args.indexOf('--bot')
+    if (at >= 0) assert.equal(args[at + 1], 'A')
+  }
+  assert.deepEqual(answer.chats.map((c) => c.bot), ['A'])
+  assert.deepEqual(answer.bots.map((b) => b.name), ['A'])
+  assert.equal(answer.botCount, 1)
+  assert.deepEqual(answer.failedBots.map((f) => f.bot), ['--all', '-h'])
+  assert.ok(answer.failedBots.every((f) => f.message.includes('"-"')))
 })
 
 test('reads bot pictures the way Orca does', () => {

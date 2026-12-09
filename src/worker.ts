@@ -21,11 +21,15 @@ import { answerSummary, NO_REPLY } from './summary'
 
 const CLI_TIMEOUT_MS = 20_000
 
-/** Finds the `orca` executable: Orca's own env var, next to the app, the default install, PATH. */
+/**
+ * Finds the `orca` executable: `ORCA_CLI_COMMAND` when it is an absolute path, next to the app, or
+ * the default install. Null when none of these exists: a bare `orca` is never looked up on PATH, so
+ * the worker cannot end up running some other program of that name.
+ */
 export function resolveOrcaCli(
   env: Record<string, string | undefined> = process.env,
   exists: (p: string) => boolean = existsSync
-): string {
+): string | null {
   const exe = process.platform === 'win32' ? 'orca.exe' : 'orca'
   const candidates: string[] = []
   const fromEnv = env.ORCA_CLI_COMMAND
@@ -40,13 +44,24 @@ export function resolveOrcaCli(
     candidates.push('/Applications/Orca.app/Contents/Resources/bin/orca')
   }
   for (const candidate of candidates) if (exists(candidate)) return candidate
-  return fromEnv || 'orca'
+  return null
 }
+
+export const CLI_NOT_FOUND_MESSAGE =
+  'orca CLI를 찾지 못했어요. Orca 설치 폴더의 resources/bin에 orca가 있는지 확인하거나, ORCA_CLI_COMMAND에 그 절대 경로를 지정해 주세요. (orca CLI not found in the known install locations; set ORCA_CLI_COMMAND to its absolute path.)'
 
 export type RunCli = (args: string[]) => Promise<unknown>
 
-/** Runs `orca <args> --json` and answers its `result`, or throws with the CLI's message. */
-export function cliRunner(cli: string): RunCli {
+/**
+ * Runs `orca <args> --json` and answers its `result`, or throws with the CLI's message. Without a
+ * found CLI (null) every call fails with `cli_not_found`.
+ */
+export function cliRunner(cli: string | null): RunCli {
+  if (!cli) {
+    return async () => {
+      throw Object.assign(new Error(CLI_NOT_FOUND_MESSAGE), { code: 'cli_not_found' })
+    }
+  }
   // A bot chat's own session would make `bot chats` answer for that bot; the worker is nobody's.
   const env = { ...process.env }
   delete env.ORCA_AGENT_SESSION_ID
@@ -88,7 +103,7 @@ export type ListDeps = {
   sessions?: SessionReader
   /** Bot name -> picture. */
   avatars?: (run: RunCli) => Promise<Map<string, BotAvatar>>
-  /** Chat ids that are run chats of the automations the owner chose to hide (see src/run-chats.ts). */
+  /** Chat ids that are run chats of the automations the user chose to hide (see src/run-chats.ts). */
   runChats?: RunChatFinder
   /** The `runChatPromptPrefix` setting, cleaned; null (the default) hides nothing. */
   runChatPrefix?: () => Promise<string | null>
@@ -126,7 +141,7 @@ async function readAgents(run: RunCli): Promise<Map<string, { agent: string | nu
 
 /**
  * Chat ids that own an item in the bot's "Needs you" (`status: needs_you`, an open question to the
- * owner). Read-only: `orca bot item list` only lists.
+ * user). Read-only: `orca bot item list` only lists.
  */
 async function readNeedsYou(run: RunCli, bot: string): Promise<Set<string>> {
   const listed = (await run(['bot', 'item', 'list', '--bot', bot, '--status', 'needs_you', '--limit', '100'])) as {
@@ -148,16 +163,23 @@ export async function listAllChats(run: RunCli, now = Date.now(), deps: ListDeps
   )
   const agentsPromise = readAgents(run)
   const listed = (await run(['bot', 'list'])) as { bots?: CliBot[] } | null
+  const failedBots: ChatsAnswer['failedBots'] = []
   const botRows = (listed?.bots ?? [])
     .map((bot) => ({
       name: typeof bot.name === 'string' ? bot.name : '',
       id: typeof bot.id === 'string' && BOT_ID.test(bot.id) ? bot.id : null
     }))
-    .filter((bot) => bot.name !== '')
+    .filter((bot) => {
+      if (bot.name === '') return false
+      // The name goes to the CLI as the value of `--bot`; one starting with "-" could be read as
+      // an option instead, so that bot is reported, not asked about.
+      if (!bot.name.startsWith('-')) return true
+      failedBots.push({ bot: bot.name, message: '이름이 "-"로 시작해서 읽지 않았어요.' })
+      return false
+    })
   const names = botRows.map((bot) => bot.name)
   const chats: ChatRow[] = []
   const lastSaid = new Map<string, string>()
-  const failedBots: ChatsAnswer['failedBots'] = []
   const needsYou = new Set<string>()
   const itemFailures: string[] = []
   await Promise.all(
@@ -238,7 +260,7 @@ export async function listAllChats(run: RunCli, now = Date.now(), deps: ListDeps
 }
 
 /**
- * The answer with the owner's pins, after dropping pins whose chats this round no longer lists.
+ * The answer with the user's pins, after dropping pins whose chats this round no longer lists.
  * Bots that failed to read keep their pins (see `prunePins`); a pins file that cannot be read
  * leaves the list as it is and says why.
  */
@@ -403,8 +425,8 @@ export function answerTextReader(read: typeof lastAnswerText = lastAnswerText): 
 }
 
 /** Orca's `resources` folder, from the CLI's path (`<resources>/bin/orca`). */
-export function resourcesDirFor(cli: string, exists: (p: string) => boolean = existsSync): string | null {
-  if (path.isAbsolute(cli)) {
+export function resourcesDirFor(cli: string | null, exists: (p: string) => boolean = existsSync): string | null {
+  if (cli && path.isAbsolute(cli)) {
     const dir = path.dirname(path.dirname(cli))
     if (exists(path.join(dir, 'app.asar.unpacked'))) return dir
   }
@@ -476,8 +498,8 @@ export function urlOpener(
       const stripped = ELECTRON_START_VARS.filter((key) => process.env[key] !== undefined)
       console.log(`[link] ${url} via ${file}${stripped.length ? ` (left out ${stripped.join(', ')})` : ''}, limit ${timeout}ms`)
       const started = now()
-      // On timeout Node stops the launcher (TerminateProcess on Windows); a launcher started right
-      // after it went through within a second in the owner's log.
+      // On timeout Node stops the launcher (TerminateProcess on Windows), so the caller can start a
+      // fresh launcher for the same link right away.
       run(file, [url], { timeout, windowsHide: true, env }, (error, _stdout, stderr) => {
         const ms = now() - started
         if (error?.killed) {

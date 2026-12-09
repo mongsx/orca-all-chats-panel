@@ -74,11 +74,11 @@ test('lists every chat with Korean labels and refreshes', async () => {
   assert.equal(view.find({ text: '✅' }), null)
   assert.equal(view.find({ text: '⏳' }), null)
   assert.ok(view.find({ type: 'Text', text: '홈에서 묻은 것에 답했어요.' }))
-  // No reply yet while the bot works: said so, with the owner's question marked as such.
+  // No reply yet while the bot works: said so, with the user's question marked as such.
   assert.ok(view.find({ type: 'Text', text: '답변 작성 중… · 내 질문: 작업 에이전트 보고 · 정렬 추가 완료' }))
   assert.equal(view.find({ text: '안녕' }), null)
   assert.ok(view.find({ type: 'Button', text: '작업 중 1' }))
-  // Nothing waits on the owner, so no "답변 대기" chip.
+  // Nothing waits on the user, so no "답변 대기" chip.
   assert.equal(view.find({ type: 'Button', text: /^답변 대기/ }), null)
   await view.press({ label: '새로고침' })
   assert.equal(calls, 2)
@@ -106,7 +106,7 @@ test('sorts, groups by bot, filters, and remembers the sort', async () => {
   assert.match(order()[0], /봇A/)
   await view.select({ label: '정렬' }, 'oldest')
   assert.match(order()[0], /봇B/)
-  // Nothing waits on the owner here (봇B's chat is 작업 중), so "답변 대기 먼저" keeps newest first.
+  // Nothing waits on the user here (봇B's chat is 작업 중), so "답변 대기 먼저" keeps newest first.
   await view.select({ label: '정렬' }, 'waiting')
   assert.match(order()[0], /봇A/)
   await view.select({ label: '정렬' }, 'bot')
@@ -366,7 +366,7 @@ test('a refresh that started before a pin does not undo it', async () => {
   assert.equal(unpinButtons(view).length, 1)
 })
 
-// Run chats of an automation the owner hides, as the worker marks them, next to an ordinary chat whose title
+// Run chats of an automation the user hides, as the worker marks them, next to an ordinary chat whose title
 // happens to end in "run 2".
 const runRow = (chatId: string, title: string, status: ChatStatus): ChatsAnswer['chats'][number] => ({
   ...answer.chats[0],
@@ -445,7 +445,7 @@ const fourChats: ChatsAnswer = {
 const chip = (view: TestPanel, count: number) => view.find({ type: 'Button', text: `답변 대기 ${count}` })
 const workingChip = (view: TestPanel, count: number) => view.find({ type: 'Button', text: `작업 중 ${count}` })
 
-test('the "답변 대기" chip shows only chats waiting on the owner, looks pressed, and lets go on a second press', async () => {
+test('the "답변 대기" chip shows only chats waiting on the user, looks pressed, and lets go on a second press', async () => {
   view = await mount(panel, { host: mockHost({ requests: { 'chats.list': () => fourChats } }) })
   assert.deepEqual(titles(view), ['홈', '기다리는 A', '질문 하나', '답한 B'])
   assert.equal(view.findAll({ type: 'Badge', text: '답변 대기' }).length, 2)
@@ -562,7 +562,7 @@ test('a remembered chip with nothing in it says so and offers every chat', async
     host: mockHost({ requests: { 'chats.list': () => allDone } }),
     persisted: { plugin: { statusFilter: 'waiting' } }
   })
-  // Still shown while pressed, so the owner can see why the list is empty and turn it off.
+  // Still shown while pressed, so the user can see why the list is empty and turn it off.
   assert.equal(chip(view, 0)?.props.variant, 'solid')
   assert.deepEqual(titles(view), [])
   const empty = view.find({ type: 'EmptyState' })
